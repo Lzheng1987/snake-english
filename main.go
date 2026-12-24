@@ -14,7 +14,7 @@ import (
 var assets embed.FS
 
 const (
-	port   = ":7766"
+	port   = ":10004"
 	dbFile = "snake_english.db"
 )
 
@@ -29,6 +29,8 @@ func main() {
 	// API 路由
 	http.HandleFunc("/api/grades", handleGrades(db))
 	http.HandleFunc("/api/words", handleWords(db))
+	// 双人对战信令（WebRTC P2P，服务器仅中转握手信息）
+	http.HandleFunc("/ws", handleSignaling)
 
 	// 静态资源（HTML / CSS / JS 全部内嵌）
 	staticSub, err := fs.Sub(assets, "web")

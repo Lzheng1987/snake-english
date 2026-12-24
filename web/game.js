@@ -344,9 +344,15 @@
     requestAnimationFrame(loop);
   }
 
+  // ---------- 双人对战接管守卫 ----------
+  // battle.js 激活期间，单机模式让出画布与按键
+  function battleActive(){
+    return !!(window.__BATTLE && window.__BATTLE.active);
+  }
+
   // ---------- 绘制 ----------
   function draw(){
-    if(!ctx) return;
+    if(!ctx || battleActive()) return;
     var W = CELL*COLS, H = CELL*ROWS;
     ctx.fillStyle = '#16233d';
     ctx.fillRect(0,0,W,H);
@@ -522,6 +528,7 @@
     nextDir = {x:nx,y:ny};
   }
   document.addEventListener('keydown', function(e){
+    if(battleActive()) return;
     if(state!=='playing') {
       if((e.key===' '||e.key==='Enter') && (state==='idle'||state==='over')){
         startBtn.click();
@@ -556,6 +563,7 @@
   canvas.addEventListener('touchend', function(){ ts=null; }, {passive:true});
 
   startBtn.addEventListener('click', function(){
+    if(battleActive()) return;
     if(state==='playing') return;
     // 确保当前词库已加载
     ensureGradeWords(currentGrade).then(function(){
@@ -568,6 +576,7 @@
   });
   pauseBtn.addEventListener('click', togglePause);
   function togglePause(){
+    if(battleActive()) return; // 对战中此按钮由 battle.js 处理
     if(state==='playing'){ state='paused'; showOverlay('已暂停','休息一下，准备好了继续～', null, '继续'); }
     else if(state==='paused'){ state='playing'; hideOverlay(); lastTick=0; requestAnimationFrame(loop); }
   }
@@ -601,6 +610,17 @@
   window.__SG = {
     step: step,
     setDir: setDir,
+    // 对战结束返回单机主菜单
+    home: function(){
+      clearInterval(timer);
+      clearHideTimer();
+      state='idle';
+      showOverlay('贪吃蛇学英语',
+        '按单词字母顺序吃掉字母，拼出完整单词！内置 ' + totalWordCount + ' 单词。',
+        null, '开始游戏');
+    },
+    // 进入对战时隐藏单机菜单
+    hideMenu: function(){ overlay.classList.add('hidden'); },
     getSnake: function(){ return snake; },
     setSnake: function(s){ snake = s.slice(); },
     getFoods: function(){ return foods; },

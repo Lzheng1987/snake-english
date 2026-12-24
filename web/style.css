@@ -98,12 +98,15 @@ html,body{height:100%;background:var(--bg);color:var(--text);
 .mode-btn:active{transform:scale(.95);}
 
 /* 词库选择 */
+.overlay-card.wide{max-width:100%;}
 .grade-select-wrapper{
   margin:15px 0;
 }
 .grade-scroll{
   display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;
   padding:5px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  /* 破格卡片内边距，词库区延展到左右全屏 */
+  width:calc(100% + 48px);margin-left:-24px;
 }
 .grade-scroll::-webkit-scrollbar{display:none;}
 .grade-card{
@@ -162,3 +165,55 @@ html,body{height:100%;background:var(--bg);color:var(--text);
 .toast.show{opacity:1;transform:translate(-50%,-60%);}
 .toast.good{color:var(--good);border-color:var(--good);box-shadow:0 0 20px rgba(52,211,153,.4);}
 .toast.bad{color:var(--bad);border-color:var(--bad);box-shadow:0 0 20px rgba(248,113,113,.4);}
+
+/* ===== 双人对战 ===== */
+.btn-secondary{
+  background:transparent;border:1.5px solid var(--accent);
+  color:var(--accent);padding:11px 30px;font-size:15px;font-weight:700;
+  border-radius:30px;cursor:pointer;margin-top:10px;transition:all .2s;
+}
+.btn-secondary:active{transform:scale(.96);background:rgba(34,211,238,.12);}
+.btn-block{display:block;width:100%;margin-top:10px;padding:12px 0;font-size:15px;}
+.btn-text{
+  background:transparent;border:none;color:var(--muted);
+  padding:12px 0;font-size:13px;cursor:pointer;
+}
+.btn-text:active{color:var(--text);}
+.battle-title{font-size:24px;margin-bottom:6px;
+  background:linear-gradient(90deg,var(--gold),var(--accent));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.battle-sub{color:var(--muted);font-size:12px;margin-bottom:18px;}
+.battle-panel.hidden{display:none;}
+.battle-label{font-size:13px;color:var(--muted);margin-bottom:8px;}
+.battle-status{font-size:12px;color:var(--accent);min-height:16px;margin:6px 0 2px;}
+.room-code{
+  font-size:44px;font-weight:800;letter-spacing:10px;padding-left:10px;
+  font-family:"Courier New",monospace;color:var(--gold);margin:6px 0;
+  text-shadow:0 0 24px rgba(251,191,36,.45);
+}
+.join-input{
+  width:180px;background:#0f172a;border:2px solid rgba(148,163,184,.35);
+  border-radius:12px;color:var(--text);font-size:32px;font-weight:800;
+  font-family:"Courier New",monospace;letter-spacing:8px;text-align:center;
+  padding:10px 0 10px 8px;outline:none;margin:4px 0 10px;
+}
+.join-input:focus{border-color:var(--accent);box-shadow:0 0 14px rgba(34,211,238,.3);}
+.lobby-code{color:var(--gold);font-weight:800;font-family:"Courier New",monospace;}
+.lobby-grade-row{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0;}
+.lobby-grade{font-size:26px;font-weight:800;color:var(--accent);min-width:64px;}
+.grade-arrow{
+  background:transparent;border:1.5px solid rgba(148,163,184,.35);color:var(--text);
+  width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer;
+}
+.grade-arrow:active{background:rgba(34,211,238,.15);}
+.result-emoji{font-size:44px;margin-bottom:4px;}
+.result-title{font-size:22px;margin-bottom:12px;color:var(--text);}
+.countdown{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:7;font-size:88px;font-weight:900;color:var(--accent);
+  text-shadow:0 0 40px rgba(34,211,238,.8);pointer-events:none;
+  animation:cdpop .8s ease infinite;
+}
+.countdown.hidden{display:none;}
+@keyframes cdpop{0%{transform:translate(-50%,-50%) scale(1.4);opacity:0;}
+  30%{opacity:1;}100%{transform:translate(-50%,-50%) scale(.9);opacity:.9;}}

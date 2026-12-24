@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+  <title>贪吃蛇学英语</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 顶部：单词区 -->
+    <header class="word-panel">
+      <div class="word-row">
+        <span class="word-tag">WORD</span>
+        <div id="wordLetters" class="word-letters"></div>
+      </div>
+      <div class="meaning-row">
+        <span id="wordPos" class="pos">n.</span>
+        <span id="wordMeaning" class="meaning">—</span>
+      </div>
+      <div class="progress-row">
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        <span id="progressText" class="progress-text">0 / 0</span>
+      </div>
+    </header>
+
+    <!-- 中部：游戏区 -->
+    <main class="game-area">
+      <canvas id="gameCanvas"></canvas>
+      <!-- 遮罩层：开始 / 结束 / 通关 -->
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+        <h1 id="overlayTitle">贪吃蛇学英语</h1>
+        <p id="overlaySubtitle">按单词字母顺序吃掉字母，拼出完整单词！</p>
+        <div id="overlayStats" class="overlay-stats"></div>
+        
+        <!-- 词库选择：左右滑动 -->
+        <div class="grade-select-wrapper">
+          <div id="gradeScroll" class="grade-scroll">
+            <!-- 词库卡片由 JS 动态生成 -->
+          </div>
+          <p class="hint">← 左右滑动选择词库 →</p>
+        </div>
+        
+        <div class="mode-select">
+          <button id="modeBasic" class="mode-btn active">基础模式</button>
+          <button id="modeAdvanced" class="mode-btn">进阶模式</button>
+          <button id="modeMaster" class="mode-btn">大师模式</button>
+        </div>
+        <button id="startBtn" class="btn-primary">开始游戏</button>
+        <p class="hint" id="modeHint">滑动屏幕 / 方向键 控制方向</p>
+      </div>
+      </div>
+    </main>
+
+    <!-- 底部：状态栏 -->
+    <footer class="status-bar">
+      <div class="stat"><span class="stat-label">得分</span><span id="scoreVal" class="stat-val">0</span></div>
+      <div class="stat"><span class="stat-label">已学单词</span><span id="wordsVal" class="stat-val">0</span></div>
+      <div class="stat"><span class="stat-label">生命</span><span id="livesVal" class="stat-val">3</span></div>
+      <button id="pauseBtn" class="btn-ghost" aria-label="暂停">⏸</button>
+    </footer>
+  </div>
+
+  <script src="words.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

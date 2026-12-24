@@ -31,7 +31,7 @@
       <canvas id="gameCanvas"></canvas>
       <!-- 遮罩层：开始 / 结束 / 通关 -->
       <div id="overlay" class="overlay">
-        <div class="overlay-card">
+        <div class="overlay-card wide">
         <h1 id="overlayTitle">贪吃蛇学英语</h1>
         <p id="overlaySubtitle">按单词字母顺序吃掉字母，拼出完整单词！</p>
         <div id="overlayStats" class="overlay-stats"></div>
@@ -50,20 +50,76 @@
           <button id="modeMaster" class="mode-btn">大师模式</button>
         </div>
         <button id="startBtn" class="btn-primary">开始游戏</button>
+        <button id="battleBtn" class="btn-secondary">⚔ 双人对战</button>
         <p class="hint" id="modeHint">滑动屏幕 / 方向键 控制方向</p>
       </div>
       </div>
+
+      <!-- 双人对战遮罩层：房间 / 大厅 / 结果 -->
+      <div id="battleOverlay" class="overlay hidden">
+        <div class="overlay-card">
+          <h2 class="battle-title">⚔ 双人对战</h2>
+          <p class="battle-sub">同屏竞速吃字母，得分高者获胜（P2P 直连）</p>
+
+          <div id="battleHome" class="battle-panel">
+            <button id="createRoomBtn" class="btn-primary btn-block">创建房间</button>
+            <button id="gotoJoinBtn" class="btn-secondary btn-block">加入房间</button>
+            <button id="backMenuBtn" class="btn-text btn-block">返回单机</button>
+          </div>
+
+          <div id="battleCreate" class="battle-panel hidden">
+            <p class="battle-label">把房间号告诉你的对手</p>
+            <div id="roomCode" class="room-code">····</div>
+            <p id="createStatus" class="battle-status">正在创建房间…</p>
+            <button id="createBackBtn" class="btn-text btn-block">取消</button>
+          </div>
+
+          <div id="battleJoin" class="battle-panel hidden">
+            <p class="battle-label">输入 4 位房间号</p>
+            <input id="joinCode" class="join-input" maxlength="4" inputmode="numeric"
+                   placeholder="0000" autocomplete="off">
+            <p id="joinStatus" class="battle-status"></p>
+            <button id="joinBtn" class="btn-primary btn-block">加入</button>
+            <button id="joinBackBtn" class="btn-text btn-block">返回</button>
+          </div>
+
+          <div id="battleLobby" class="battle-panel hidden">
+            <p class="battle-label">房间 <span id="lobbyCode" class="lobby-code"></span></p>
+            <div id="lobbyGradeRow" class="lobby-grade-row">
+              <button id="gradePrev" class="grade-arrow">‹</button>
+              <span id="lobbyGrade" class="lobby-grade">L0</span>
+              <button id="gradeNext" class="grade-arrow">›</button>
+            </div>
+            <p id="lobbyGradeName" class="battle-status"></p>
+            <p id="lobbyReadyStatus" class="battle-status"></p>
+            <button id="readyBtn" class="btn-primary btn-block">准备</button>
+            <button id="lobbyExitBtn" class="btn-text btn-block">退出对战</button>
+          </div>
+
+          <div id="battleResult" class="battle-panel hidden">
+            <div id="resultEmoji" class="result-emoji">🏆</div>
+            <h3 id="resultTitle" class="result-title">你赢了！</h3>
+            <div id="resultStats" class="overlay-stats"></div>
+            <button id="againBtn" class="btn-primary btn-block">再来一局</button>
+            <button id="resultExitBtn" class="btn-text btn-block">退出对战</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 倒计时 -->
+      <div id="countdown" class="countdown hidden"></div>
     </main>
 
     <!-- 底部：状态栏 -->
     <footer class="status-bar">
-      <div class="stat"><span class="stat-label">得分</span><span id="scoreVal" class="stat-val">0</span></div>
-      <div class="stat"><span class="stat-label">已学单词</span><span id="wordsVal" class="stat-val">0</span></div>
-      <div class="stat"><span class="stat-label">生命</span><span id="livesVal" class="stat-val">3</span></div>
+      <div class="stat"><span id="scoreLabel" class="stat-label">得分</span><span id="scoreVal" class="stat-val">0</span></div>
+      <div class="stat"><span id="wordsLabel" class="stat-label">已学单词</span><span id="wordsVal" class="stat-val">0</span></div>
+      <div class="stat"><span id="livesLabel" class="stat-label">生命</span><span id="livesVal" class="stat-val">3</span></div>
       <button id="pauseBtn" class="btn-ghost" aria-label="暂停">⏸</button>
     </footer>
   </div>
 
   <script src="game.js"></script>
+  <script src="battle.js"></script>
 </body>
 </html>
