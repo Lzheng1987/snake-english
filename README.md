@@ -10,6 +10,7 @@
 
 - 🎮 **三种游戏模式**：基础 / 进阶 / 大师，循序渐进强化记忆
 - 📚 **七级分级词库**：L0-L6，约 12000 词，从日常高频词到学术词汇
+- ⚔️ **双人对战**：WebSocket 信令 + WebRTC P2P 直连，4 位房间号创建/加入，同屏竞速吃字母
 - 🗄️ **内嵌 SQLite 数据库**：词库持久化存储，启动时自动初始化
 - 📦 **单一二进制**：HTML/CSS/JS/词库数据全部内嵌，编译后只需一个可执行文件
 - 🌐 **零外部依赖**：纯 Go 实现，无需 CGO，跨平台编译
@@ -41,7 +42,7 @@ go build -o snake-english.exe .
 go run .
 ```
 
-启动后访问：**http://localhost:7766**
+启动后访问：**http://localhost:10004**
 
 ### API 接口
 
@@ -49,20 +50,24 @@ go run .
 |------|------|
 | `GET /api/grades` | 获取所有词库级别摘要 |
 | `GET /api/words?grade=L0` | 获取指定词库的所有单词 |
+| `GET /ws` | 双人对战 WebSocket 信令通道 |
 
 ---
 
 ## 📂 项目结构
 
 ```
-snake-english-web/
+snake-english/
 ├── main.go                              # HTTP 服务 + API 路由 + 内嵌资源
 ├── db.go                                # SQLite 数据库初始化与查询
+├── ws.go                                # 最小化 WebSocket (RFC 6455) 服务端
+├── room.go                              # 双人对战房间管理 + WebRTC 信令中转
 ├── go.mod                               # Go 模块定义
 ├── web/                                 # 内嵌前端资源 (go:embed)
-│   ├── index.html                       # 游戏主页面
+│   ├── index.html                       # 游戏主页面（含对战入口）
 │   ├── style.css                        # 样式表
-│   ├── game.js                          # 游戏核心逻辑
+│   ├── game.js                          # 单机游戏核心逻辑
+│   ├── battle.js                        # 双人对战逻辑（WebRTC DataChannel）
 │   └── product.html                     # 产品介绍页
 ├── app/src/main/assets/www/words.js     # 词库源数据 (go:embed，首次启动导入到 SQLite)
 ├── LICENSE
@@ -75,9 +80,10 @@ snake-english-web/
 
 | 层级 | 技术 | 说明 |
 |------|------|------|
-| 后端 | Go + net/http | 标准库 HTTP 服务器，端口 7766 |
+| 后端 | Go + net/http | 标准库 HTTP 服务器，端口 10004 |
 | 数据库 | SQLite (modernc.org/sqlite) | 纯 Go 实现，无需 CGO |
 | 前端 | HTML5 Canvas + 原生 JS | 16×16 网格，逐帧渲染 |
+| 对战信令 | WebSocket + WebRTC DataChannel | 服务器中转 SDP/ICE，对战数据 P2P 直传 |
 | 资源嵌入 | go:embed | HTML/CSS/JS/词库全部内嵌 |
 
 ---
@@ -98,6 +104,14 @@ snake-english-web/
 - 全程隐藏英文（显示 `?`）
 - 游戏失败后揭示当前单词正确字母
 - 适合高级学习者和考前冲刺
+
+---
+
+## ⚔ 双人对战
+
+1. 在主界面点击「双人对战」→「创建房间」，获得 4 位房间号
+2. 对手输入房间号加入，双方选择词库级别并点击「准备」
+3. 通过 WebRTC DataChannel P2P 直连，同屏竞速按字母顺序吃单词，得分高者获胜
 
 ---
 
