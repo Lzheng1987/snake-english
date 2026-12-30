@@ -2,7 +2,7 @@
 
 > 在游戏中记忆单词，让学习变得有趣又高效
 
-纯 Go 语言实现的 Web 应用，将经典贪吃蛇游戏与英语单词学习深度融合。内嵌 SQLite 数据库，内嵌 HTML/CSS/JS 前端资源，编译为单一可执行文件，开箱即用。
+将经典贪吃蛇游戏与英语单词学习深度融合的 Web 应用，提供 **Go** 与 **Node.js** 两套服务端实现，功能与接口完全一致。Go 版内嵌 SQLite 数据库与 HTML/CSS/JS 前端资源，编译为单一可执行文件；Node.js 版零外部依赖，兼容 Node.js 20。
 
 ---
 
@@ -10,10 +10,9 @@
 
 - 🎮 **三种游戏模式**：基础 / 进阶 / 大师，循序渐进强化记忆
 - 📚 **七级分级词库**：L0-L6，约 12000 词，从日常高频词到学术词汇
-- ⚔️ **双人对战**：WebSocket 信令 + WebRTC P2P 直连，4 位房间号创建/加入，同屏竞速吃字母
-- 🗄️ **内嵌 SQLite 数据库**：词库持久化存储，启动时自动初始化
-- 📦 **单一二进制**：HTML/CSS/JS/词库数据全部内嵌，编译后只需一个可执行文件
-- 🌐 **零外部依赖**：纯 Go 实现，无需 CGO，跨平台编译
+- 🗄️ **内嵌 SQLite 数据库**：Go 版词库持久化存储，启动时自动初始化
+- 📦 **单一二进制**：Go 版 HTML/CSS/JS/词库数据全部内嵌，编译后只需一个可执行文件
+- 🌐 **零外部依赖**：Go 版无需 CGO；Node.js 版仅使用内置模块，兼容 Node.js 20
 
 ---
 
@@ -44,32 +43,51 @@ go run .
 
 启动后访问：**http://localhost:10004**
 
+### Node.js 版运行
+
+环境要求：Node.js 20+（零外部依赖，无需 `npm install`）
+
+```bash
+node node/server.js
+```
+
+默认监听 `0.0.0.0:10004`，可通过环境变量覆盖：
+
+```bash
+PORT=8080 node node/server.js
+```
+
+Node.js 版复用 `web/` 前端资源与 `app/src/main/assets/www/words.js` 词库，启动时直接加载到内存，提供与 Go 版一致的 `/api/grades`、`/api/words` 接口及 `/ws` 双人对战信令服务。
+
 ### API 接口
 
 | 接口 | 说明 |
 |------|------|
 | `GET /api/grades` | 获取所有词库级别摘要 |
 | `GET /api/words?grade=L0` | 获取指定词库的所有单词 |
-| `GET /ws` | 双人对战 WebSocket 信令通道 |
 
 ---
 
 ## 📂 项目结构
 
 ```
-snake-english/
+snake-english-web/
 ├── main.go                              # HTTP 服务 + API 路由 + 内嵌资源
 ├── db.go                                # SQLite 数据库初始化与查询
-├── ws.go                                # 最小化 WebSocket (RFC 6455) 服务端
-├── room.go                              # 双人对战房间管理 + WebRTC 信令中转
 ├── go.mod                               # Go 模块定义
 ├── web/                                 # 内嵌前端资源 (go:embed)
-│   ├── index.html                       # 游戏主页面（含对战入口）
+│   ├── index.html                       # 游戏主页面
 │   ├── style.css                        # 样式表
-│   ├── game.js                          # 单机游戏核心逻辑
-│   ├── battle.js                        # 双人对战逻辑（WebRTC DataChannel）
+│   ├── game.js                          # 游戏核心逻辑
 │   └── product.html                     # 产品介绍页
 ├── app/src/main/assets/www/words.js     # 词库源数据 (go:embed，首次启动导入到 SQLite)
+├── node/                                # Node.js 版服务端 (零外部依赖)
+│   ├── server.js                        # HTTP 服务 + API 路由 + 静态资源
+│   ├── store.js                         # 词库加载与查询 (内存存储)
+│   ├── room.js                          # 双人对战房间管理与信令中转
+│   ├── ws.js                            # 最小化 WebSocket 服务端实现
+│   ├── package.json
+│   └── package-lock.json
 ├── LICENSE
 └── README.md
 ```
@@ -80,11 +98,10 @@ snake-english/
 
 | 层级 | 技术 | 说明 |
 |------|------|------|
-| 后端 | Go + net/http | 标准库 HTTP 服务器，端口 10004 |
-| 数据库 | SQLite (modernc.org/sqlite) | 纯 Go 实现，无需 CGO |
+| 后端 | Go + net/http / Node.js 20 | 标准库 HTTP 服务器，端口 10004 |
+| 数据库 | SQLite (modernc.org/sqlite) / 内存 | Go 版持久化；Node.js 版启动时加载词库到内存 |
 | 前端 | HTML5 Canvas + 原生 JS | 16×16 网格，逐帧渲染 |
-| 对战信令 | WebSocket + WebRTC DataChannel | 服务器中转 SDP/ICE，对战数据 P2P 直传 |
-| 资源嵌入 | go:embed | HTML/CSS/JS/词库全部内嵌 |
+| 资源嵌入 | go:embed | Go 版将 HTML/CSS/JS/词库全部内嵌 |
 
 ---
 
@@ -104,14 +121,6 @@ snake-english/
 - 全程隐藏英文（显示 `?`）
 - 游戏失败后揭示当前单词正确字母
 - 适合高级学习者和考前冲刺
-
----
-
-## ⚔ 双人对战
-
-1. 在主界面点击「双人对战」→「创建房间」，获得 4 位房间号
-2. 对手输入房间号加入，双方选择词库级别并点击「准备」
-3. 通过 WebRTC DataChannel P2P 直连，同屏竞速按字母顺序吃单词，得分高者获胜
 
 ---
 

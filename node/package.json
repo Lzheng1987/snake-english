@@ -1,0 +1,13 @@
+{
+  "name": "snake-english-node",
+  "version": "1.0.0",
+  "private": true,
+  "description": "贪吃蛇学英语 Node.js 版服务端（零外部依赖，兼容 Node.js 20）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
